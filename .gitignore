@@ -1,0 +1,13 @@
+node_modules/
+.env
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# macOS specific
+.DS_Store
+
+# Vercel specific
+.vercel/

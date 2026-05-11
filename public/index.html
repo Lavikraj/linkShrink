@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkShrink | Shorten Your URLs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #a855f7;
+            --accent: #ec4899;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            --error: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.15), transparent 25%),
+                radial-gradient(circle at 50% 80%, rgba(236, 72, 153, 0.1), transparent 25%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background blob */
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.2;
+            z-index: -1;
+            animation: float 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            0% { transform: translate(-100px, -50px) scale(1); }
+            100% { transform: translate(100px, 50px) scale(1.1); }
+        }
+
+        .container {
+            max-width: 700px;
+            width: 100%;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: slideDown 0.8s ease-out forwards;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #a855f7, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            font-weight: 300;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            border-radius: 24px;
+            padding: 2.5rem;
+            animation: fadeIn 1s ease-out forwards;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        input[type="url"],
+        input[type="text"],
+        input[type="datetime-local"],
+        input[type="password"] {
+            width: 100%;
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2), inset 0 2px 4px rgba(0,0,0,0.1);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        input::placeholder {
+            color: #475569;
+        }
+
+        .row {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .col {
+            flex: 1;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.4s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        button:hover::after {
+            left: 100%;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .result {
+            display: none;
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result h3 {
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .short-url-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .short-url {
+            flex: 1;
+            font-size: 1.1rem;
+            color: #818cf8;
+            font-weight: 500;
+            text-decoration: none;
+            word-break: break-all;
+            transition: color 0.2s;
+        }
+        
+        .short-url:hover {
+            color: #a5b4fc;
+        }
+
+        .copy-btn {
+            width: auto;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: none;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: none;
+            box-shadow: none;
+        }
+
+        .qr-code {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        .qr-code p {
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .qr-code img {
+            background: white;
+            padding: 0.5rem;
+            border-radius: 12px;
+            max-width: 150px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .qr-code img:hover {
+            transform: scale(1.05);
+        }
+
+        .message {
+            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message.error {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            display: block;
+        }
+
+        .message.success {
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            display: block;
+        }
+
+        .advanced-toggle {
+            color: #818cf8;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            user-select: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .advanced-toggle:hover {
+            color: #a5b4fc;
+        }
+
+        .advanced-options {
+            display: none;
+            overflow: hidden;
+        }
+
+        .advanced-options.show {
+            display: block;
+            animation: expandDown 0.4s ease-out;
+        }
+
+        @keyframes expandDown {
+            from { opacity: 0; transform: translateY(-10px); max-height: 0; }
+            to { opacity: 1; transform: translateY(0); max-height: 500px; }
+        }
+
+        .nav-links {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+
+        .nav-links a {
+            color: #818cf8;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #a855f7;
+            transition: width 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: #a855f7;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        @media (max-width: 600px) {
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+            .card {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="blob"></div>
+    <div class="container">
+        <header>
+            <h1>LinkShrink</h1>
+            <p>Shorten, share, and track your URLs instantly.</p>
+        </header>
+
+        <div class="card">
+            <div id="statusMessage" class="message"></div>
+
+            <form id="shortenForm">
+                <div class="form-group">
+                    <label for="url">Original URL</label>
+                    <input type="url" id="url" placeholder="https://example.com/very-long-url" required>
+                </div>
+
+                <div class="advanced-toggle" id="advancedToggle">
+                    ▼ Show Advanced Options
+                </div>
+
+                <div class="advanced-options" id="advancedOptions">
+                    <div class="form-group">
+                        <label for="customSlug">Custom Slug (Optional)</label>
+                        <input type="text" id="customSlug" placeholder="my-custom-link" maxlength="32" pattern="[a-zA-Z0-9_-]+">
+                    </div>
+
+                    <div class="row">
+                        <div class="col">
+                            <label for="expires">Expiry Date (Optional)</label>
+                            <input type="datetime-local" id="expires">
+                        </div>
+                        <div class="col">
+                            <label for="password">Password Protect (Optional)</label>
+                            <input type="password" id="password" placeholder="Leave blank for no password">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn">Shrink It</button>
+            </form>
+
+            <div class="result" id="resultSection">
+                <h3>Your Short Link is Ready!</h3>
+                <div class="short-url-box">
+                    <a href="#" target="_blank" class="short-url" id="shortUrlDisplay"></a>
+                    <button class="copy-btn" id="copyBtn">Copy</button>
+                </div>
+                <div class="qr-code">
+                    <p>QR Code</p>
+                    <img id="qrImage" src="" alt="QR Code">
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-links">
+            <a href="/links.html">Manage Links</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('shortenForm');
+        const advancedToggle = document.getElementById('advancedToggle');
+        const advancedOptions = document.getElementById('advancedOptions');
+        const resultSection = document.getElementById('resultSection');
+        const shortUrlDisplay = document.getElementById('shortUrlDisplay');
+        const copyBtn = document.getElementById('copyBtn');
+        const qrImage = document.getElementById('qrImage');
+        const statusMessage = document.getElementById('statusMessage');
+        const submitBtn = document.getElementById('submitBtn');
+
+        advancedToggle.addEventListener('click', () => {
+            advancedOptions.classList.toggle('show');
+            if (advancedOptions.classList.contains('show')) {
+                advancedToggle.textContent = '▲ Hide Advanced Options';
+            } else {
+                advancedToggle.textContent = '▼ Show Advanced Options';
+            }
+        });
+
+        function showMessage(msg, isError = false) {
+            statusMessage.textContent = msg;
+            statusMessage.className = `message ${isError ? 'error' : 'success'}`;
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const url = document.getElementById('url').value;
+            const customSlug = document.getElementById('customSlug').value;
+            const expires = document.getElementById('expires').value;
+            const password = document.getElementById('password').value;
+
+            statusMessage.className = 'message';
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Shrinking...';
+
+            try {
+                const payload = { url };
+                if (customSlug) payload.customSlug = customSlug;
+                if (expires) {
+                    // Convert local datetime to ISO
+                    payload.expires = new Date(expires).toISOString();
+                }
+                if (password) payload.password = password;
+
+                const response = await fetch('/api/shorten', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (data.ok) {
+                    const fullUrl = `${window.location.origin}/${data.data.slug}`;
+                    shortUrlDisplay.href = fullUrl;
+                    shortUrlDisplay.textContent = fullUrl;
+                    
+                    // Fetch QR code
+                    const qrResponse = await fetch(`/api/qr/${data.data.slug}?format=base64`);
+                    const qrData = await qrResponse.json();
+                    if (qrData.ok) {
+                        qrImage.src = qrData.data.qr;
+                    }
+
+                    resultSection.style.display = 'block';
+                    showMessage('Link successfully shortened!');
+                    form.reset();
+                } else {
+                    showMessage(data.error, true);
+                    resultSection.style.display = 'none';
+                }
+            } catch (error) {
+                showMessage('An unexpected error occurred.', true);
+                resultSection.style.display = 'none';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Shrink It';
+            }
+        });
+
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(shortUrlDisplay.textContent).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
